@@ -154,6 +154,21 @@ as $$
 $$;
 
 -- Automatically make the creator an owner when a restaurant is created.
+create or replace function public.is_restaurant_owner(target_restaurant_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.restaurant_members rm
+    where rm.restaurant_id = target_restaurant_id
+      and rm.user_id = (select auth.uid())
+      and rm.role = 'owner'
+  );
+$;
+
 create or replace function public.add_restaurant_creator_as_owner()
 returns trigger
 language plpgsql
@@ -204,11 +219,8 @@ for update to authenticated using (
 create policy "Members can view memberships" on public.restaurant_members
 for select to authenticated using (public.is_restaurant_member(restaurant_id));
 create policy "Owners can manage memberships" on public.restaurant_members
-for all to authenticated using (
-  exists (select 1 from public.restaurant_members rm where rm.restaurant_id = restaurant_members.restaurant_id and rm.user_id = (select auth.uid()) and rm.role = 'owner')
-) with check (
-  exists (select 1 from public.restaurant_members rm where rm.restaurant_id = restaurant_members.restaurant_id and rm.user_id = (select auth.uid()) and rm.role = 'owner')
-);
+for all to authenticated using (public.is_restaurant_owner(restaurant_id))
+with check (public.is_restaurant_owner(restaurant_id));
 
 -- Restaurant members manage operational records. Public users may only read an enabled menu.
 create policy "Members manage tables" on public.restaurant_tables
