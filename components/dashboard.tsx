@@ -77,7 +77,7 @@ export default function Dashboard() {
 
         <div className="content">
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 25 }}>
-            <div><div className="muted" style={{ fontSize: 11, marginBottom: 7 }}>TUESDAY, 29 NOVEMBER 2026</div><h1 style={{ fontSize: 25, letterSpacing: "-.8px", margin: 0 }}>{active}</h1><p className="muted" style={{ fontSize: 12, margin: "7px 0 0" }}>{active === "Overview" ? "Your restaurant at a glance." : `${active} workspace preview — module setup is coming next.`}</p></div>
+            <div><div className="muted" style={{ fontSize: 11, marginBottom: 7 }}>SUNDAY, 29 NOVEMBER 2026</div><h1 style={{ fontSize: 25, letterSpacing: "-.8px", margin: 0 }}>{active}</h1><p className="muted" style={{ fontSize: 12, margin: "7px 0 0" }}>{active === "Overview" ? "Your restaurant at a glance." : `${active} workspace preview — module setup is coming next.`}</p></div>
             <div style={{ display: "flex", gap: 9 }}>
               <button className="action-button"><CalendarDays size={15}/> Today <ChevronDown size={13}/></button>
               <button className="action-button primary" onClick={() => setActive("Sales & Billing")}><Plus size={15}/> New sale</button>
