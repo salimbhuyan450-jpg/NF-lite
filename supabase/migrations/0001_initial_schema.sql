@@ -154,6 +154,20 @@ as $$
 $$;
 
 -- Automatically make the creator an owner when a restaurant is created.
+create or replace function public.is_public_menu_enabled(target_restaurant_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.restaurants r
+    where r.id = target_restaurant_id
+      and r.public_menu_enabled = true
+  );
+$;
+
 create or replace function public.is_restaurant_owner(target_restaurant_id uuid)
 returns boolean
 language sql
@@ -227,13 +241,13 @@ create policy "Members manage tables" on public.restaurant_tables
 for all to authenticated using (public.is_restaurant_member(restaurant_id)) with check (public.is_restaurant_member(restaurant_id));
 create policy "Public can read enabled menu categories" on public.menu_categories
 for select to anon, authenticated using (
-  is_active and exists (select 1 from public.restaurants r where r.id = restaurant_id and r.public_menu_enabled)
+  is_active and public.is_public_menu_enabled(restaurant_id)
 );
 create policy "Members manage menu categories" on public.menu_categories
 for all to authenticated using (public.is_restaurant_member(restaurant_id)) with check (public.is_restaurant_member(restaurant_id));
 create policy "Public can read available menu items" on public.menu_items
 for select to anon, authenticated using (
-  is_available and exists (select 1 from public.restaurants r where r.id = restaurant_id and r.public_menu_enabled)
+  is_available and public.is_public_menu_enabled(restaurant_id)
 );
 create policy "Members manage menu items" on public.menu_items
 for all to authenticated using (public.is_restaurant_member(restaurant_id)) with check (public.is_restaurant_member(restaurant_id));
