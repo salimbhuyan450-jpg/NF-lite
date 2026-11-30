@@ -160,13 +160,13 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.restaurants r
     where r.id = target_restaurant_id
       and r.public_menu_enabled = true
   );
-$;
+$$;
 
 create or replace function public.is_restaurant_owner(target_restaurant_id uuid)
 returns boolean
@@ -174,14 +174,14 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.restaurant_members rm
     where rm.restaurant_id = target_restaurant_id
       and rm.user_id = (select auth.uid())
       and rm.role = 'owner'
   );
-$;
+$$;
 
 create or replace function public.add_restaurant_creator_as_owner()
 returns trigger
